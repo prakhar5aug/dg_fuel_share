@@ -30,6 +30,7 @@
   <button data-tab="readings" class="on">Readings</button>
   <button data-tab="dhbvn">DHBVN bill</button>
   <button data-tab="settle">Settle up</button>
+  <button type="button" id="undo" style="float:right">Undo last save</button>
 </nav>
 
 <section id="readings" class="on">
@@ -175,6 +176,17 @@ document.querySelectorAll('[name=litres],[name=rate]').forEach(function (i) {
   };
 });
 $('addPayer').onclick = addPayer;
+
+$('undo').onclick = function () {
+  if (!confirm('Remove the last save from the sheet?')) return;
+  $('undo').disabled = true;
+  google.script.run.withFailureHandler(fail).withSuccessHandler(function (s) {
+    $('undo').disabled = false;
+    $('result').style.display = 'none';
+    render(s);
+    alert(s.undone ? 'Removed: ' + s.undone : 'Nothing to undo.');
+  }).undoLast();
+};
 
 $('readingsForm').onsubmit = function (e) {
   e.preventDefault();

@@ -112,9 +112,46 @@ function nextRow(sheet, col) {
   return vals.length + 1;
 }
 
+// Every range a save writes is recorded, so "Undo last save" can clear exactly those cells.
+var written = [];
+
+function put(sh, row, values) {
+  sh.getRange(row, 1, values.length, values[0].length).setValues(values);
+  written.push([sh.getName(), row, values.length, values[0].length]);
+}
+
 function ledger(rows) {
   var sh = SS.getSheetByName('Ledger');
-  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
+  put(sh, sh.getLastRow() + 1, rows);
+}
+
+// Saves are kept as a stack (last 20) in script properties; undo pops the newest one.
+function recordSave(label) {
+  var props = PropertiesService.getScriptProperties();
+  var saves = JSON.parse(props.getProperty('saves') || '[]');
+  saves.push({ label: label, ranges: written });
+  props.setProperty('saves', JSON.stringify(saves.slice(-20)));
+}
+
+function undoLast() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var saves = JSON.parse(props.getProperty('saves') || '[]');
+    var last = saves.pop();
+    if (last) {
+      last.ranges.forEach(function (g) {
+        SS.getSheetByName(g[0]).getRange(g[1], 1, g[2], g[3]).clearContent();
+      });
+      props.setProperty('saves', JSON.stringify(saves));
+    }
+    var state = getState();
+    state.undone = last ? last.label : null;
+    return state;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ---------- called from the page ----------
@@ -155,14 +192,17 @@ function saveReadings(form) {
       readings.push({ date: form.date, meterId: m.id, value: value });
       return [date, m.plot, m.floor, m.id, value, '', prev, value, value - prev];
     });
-    mr.getRange(row, 1, rows.length, 9).setValues(rows);
+    put(mr, row, rows);
 
-    if (!form.refill) return { message: null };
+    if (!form.refill) {
+      recordSave('readings of ' + form.date);
+      return { message: null };
+    }
 
     var fl = SS.getSheetByName('Fuel_Log');
     var refills = readRefills();
     var litres = Number(form.refill.litres), rate = Number(form.refill.rate);
-    fl.getRange(nextRow(fl, 2), 1, 1, 5).setValues([[refills.length + 1, date, litres, rate, litres * rate]]);
+    put(fl, nextRow(fl, 2), [[refills.length + 1, date, litres, rate, litres * rate]]);
     refills.push({ date: form.date, litres: litres, rate: rate });
 
     // The new refill closes the previous cycle. Each house gets credit for the advance it was
@@ -180,7 +220,7 @@ function saveReadings(form) {
         cycle.totalUnits ? r.units / cycle.totalUnits : 0, r.own,
         billed ? r.nextAdvance : '', billed ? r.common : '', billed ? r.total : '', billed ? r.bill : ''];
     });
-    fd.getRange(nextRow(fd, 1), 1, out.length, 11).setValues(out);
+    put(fd, nextRow(fd, 1), out);
 
     var note = 'DG cycle ' + (cycle.n + 1);
     var entries = cycle.rows.filter(function (r) { return r.bill !== undefined; }).map(function (r) {
@@ -191,6 +231,7 @@ function saveReadings(form) {
       entries.push([date, p.member, Number(p.amount), 'Paid refill ' + refills.length]);
     });
     ledger(entries);
+    recordSave('readings and refill of ' + form.date);
 
     return { message: cycleMessage(settings()['Group name'], meters, cycle, settleUp(balances())) };
   } finally {
@@ -206,7 +247,7 @@ function saveDhbvn(form) {
     var date = toDate(form.date);
     var sh = SS.getSheetByName('DHBVN Common');
     var row = nextRow(sh, 1);
-    sh.getRange(row, 1, form.plots.length, 3).setValues(form.plots.map(function (p) {
+    put(sh, row, form.plots.map(function (p) {
       return [date, Number(p.reading), isNaN(p.plot) ? p.plot : Number(p.plot)];
     }));
 
@@ -221,6 +262,7 @@ function saveDhbvn(form) {
       entries.push([date, payer, p.cost, 'Paid DHBVN plot ' + p.plot]);
     });
     ledger(entries);
+    recordSave('DHBVN bill of ' + form.date);
 
     return { message: dhbvnMessage(s['Group name'], bill, settleUp(balances())) };
   } finally {
@@ -235,5 +277,6 @@ function markPaid(t) {
     [today, t.from, t.amount, 'Paid ' + t.to],
     [today, t.to, -t.amount, 'Received from ' + t.from]
   ]);
+  recordSave('Mark paid: ' + t.from + ' to ' + t.to + ' Rs ' + t.amount);
   return getState();
 }
