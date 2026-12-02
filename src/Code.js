@@ -9,11 +9,18 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-// Run once from the Apps Script editor. Creates Setup, Settings and Ledger tabs if missing.
+// A tab to fill in: created if missing, or returned if it exists but is still empty.
+function emptyTab(name) {
+  var sh = SS.getSheetByName(name);
+  if (!sh) return SS.insertSheet(name);
+  return sh.getLastRow() === 0 ? sh : null;
+}
+
+// Run once from the Apps Script editor. Fills the Setup, Settings and Ledger tabs if missing or empty.
 // Setup is pre-filled from Meter_Readings: a house is DG active if its latest reading is above 0.
 function setup() {
-  if (!SS.getSheetByName('Setup')) {
-    var sh = SS.insertSheet('Setup');
+  var sh = emptyTab('Setup');
+  if (sh) {
     var rows = [['Plot', 'Floor', 'Type', 'Member', 'DG Active', 'DHBVN Active']];
     var latest = {};
     readReadings().forEach(function (r) { latest[r.meterId] = r; });
@@ -25,12 +32,14 @@ function setup() {
     });
     sh.getRange(1, 1, rows.length, 6).setValues(rows);
   }
-  if (!SS.getSheetByName('Settings')) {
-    SS.insertSheet('Settings').getRange(1, 1, 3, 2)
+  sh = emptyTab('Settings');
+  if (sh) {
+    sh.getRange(1, 1, 3, 2)
       .setValues([['Setting', 'Value'], ['Group name', 'Plots 27-28'], ['DHBVN unit rate', 8.1]]);
   }
-  if (!SS.getSheetByName('Ledger')) {
-    SS.insertSheet('Ledger').getRange(1, 1, 1, 4)
+  sh = emptyTab('Ledger');
+  if (sh) {
+    sh.getRange(1, 1, 1, 4)
       .setValues([['Date', 'Member', 'Amount (+ paid / - owes)', 'Note']]);
   }
 }
