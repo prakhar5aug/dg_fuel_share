@@ -47,7 +47,8 @@ function setup() {
 // ---------- reading the sheet ----------
 
 function iso(d) {
-  return Utilities.formatDate(d, SS.getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 }
 
 function toDate(isoStr) {
