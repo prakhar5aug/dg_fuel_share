@@ -1,0 +1,223 @@
+// Apps Script side: reads and writes the sheet tabs, serves the web page.
+// Calculations live in Calc.js.
+
+var SS = SpreadsheetApp.getActiveSpreadsheet();
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('DG Fuel Share')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// Run once from the Apps Script editor. Creates Setup, Settings and Ledger tabs if missing.
+// Setup is pre-filled from Meter_Readings: a house is DG active if its latest reading is above 0.
+function setup() {
+  if (!SS.getSheetByName('Setup')) {
+    var sh = SS.insertSheet('Setup');
+    var rows = [['Plot', 'Floor', 'Type', 'Member', 'DG Active', 'DHBVN Active']];
+    var latest = {};
+    readReadings().forEach(function (r) { latest[r.meterId] = r; });
+    Object.keys(latest).forEach(function (id) {
+      var r = latest[id];
+      var common = String(r.floor) === 'C';
+      rows.push([r.plot, r.floor, common ? 'common' : 'house', '',
+        common ? '' : (r.value > 0 ? 'yes' : 'no'), common ? '' : 'yes']);
+    });
+    sh.getRange(1, 1, rows.length, 6).setValues(rows);
+  }
+  if (!SS.getSheetByName('Settings')) {
+    SS.insertSheet('Settings').getRange(1, 1, 3, 2)
+      .setValues([['Setting', 'Value'], ['Group name', 'Plots 27-28'], ['DHBVN unit rate', 8.1]]);
+  }
+  if (!SS.getSheetByName('Ledger')) {
+    SS.insertSheet('Ledger').getRange(1, 1, 1, 4)
+      .setValues([['Date', 'Member', 'Amount (+ paid / - owes)', 'Note']]);
+  }
+}
+
+// ---------- reading the sheet ----------
+
+function iso(d) {
+  return Utilities.formatDate(d, SS.getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+}
+
+function toDate(isoStr) {
+  var p = isoStr.split('-');
+  return new Date(+p[0], +p[1] - 1, +p[2]);
+}
+
+function dataRows(name) {
+  return SS.getSheetByName(name).getDataRange().getValues().slice(1);
+}
+
+function readMeters() {
+  return dataRows('Setup').filter(function (r) { return r[0] !== ''; }).map(function (r) {
+    var id = r[0] + '_' + r[1];
+    return {
+      id: id, plot: r[0], floor: r[1], type: r[2], member: r[3] || id,
+      dg: r[4] === 'yes', dhbvn: r[5] === 'yes'
+    };
+  });
+}
+
+function readReadings() {
+  return dataRows('Meter_Readings').filter(function (r) { return r[0] instanceof Date; }).map(function (r) {
+    return { date: iso(r[0]), plot: r[1], floor: r[2], meterId: r[1] + '_' + r[2], value: Number(r[4]) };
+  });
+}
+
+function readRefills() {
+  return dataRows('Fuel_Log').filter(function (r) { return r[1] instanceof Date; }).map(function (r) {
+    return { date: iso(r[1]), litres: Number(r[2]), rate: Number(r[3]) };
+  });
+}
+
+function readDhbvn() {
+  return dataRows('DHBVN Common').filter(function (r) { return r[0] instanceof Date; }).map(function (r) {
+    return { date: iso(r[0]), value: Number(r[1]), plot: r[2] };
+  });
+}
+
+function settings() {
+  var s = {};
+  dataRows('Settings').forEach(function (r) { s[r[0]] = r[1]; });
+  return s;
+}
+
+function balances() {
+  var b = {};
+  readMeters().forEach(function (m) { if (m.type === 'house') b[m.member] = 0; });
+  dataRows('Ledger').forEach(function (r) {
+    if (r[1] !== '') b[r[1]] = (b[r[1]] || 0) + Number(r[2]);
+  });
+  return b;
+}
+
+// ---------- writing ----------
+
+// First empty row in `col` (1-based), so pre-filled formula rows further right are reused.
+function nextRow(sheet, col) {
+  var vals = sheet.getRange(1, col, sheet.getMaxRows(), 1).getValues();
+  for (var i = 1; i < vals.length; i++) if (vals[i][0] === '') return i + 1;
+  return vals.length + 1;
+}
+
+function ledger(rows) {
+  var sh = SS.getSheetByName('Ledger');
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
+}
+
+// ---------- called from the page ----------
+
+function getState() {
+  var meters = readMeters();
+  var readings = readReadings();
+  var last = {};
+  readings.forEach(function (r) { last[r.meterId] = r.value; });
+  var dhbvnLast = {};
+  readDhbvn().forEach(function (r) { dhbvnLast[r.plot] = r.value; });
+  var b = balances();
+  return {
+    group: settings()['Group name'],
+    meters: meters.map(function (m) { m.last = last[m.id] || 0; return m; }),
+    members: Object.keys(b),
+    plots: Object.keys(dhbvnLast).map(function (p) { return { plot: p, last: dhbvnLast[p] }; }),
+    balances: b,
+    transfers: settleUp(b)
+  };
+}
+
+// form: {date, readings: {meterId: value}, refill: null | {litres, rate, payers: [{member, amount}]}}
+function saveReadings(form) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var meters = readMeters();
+    var readings = readReadings();
+    var date = toDate(form.date);
+
+    var mr = SS.getSheetByName('Meter_Readings');
+    var row = nextRow(mr, 1);
+    var rows = meters.map(function (m) {
+      var value = Number(form.readings[m.id]);
+      var prev = 0;
+      readings.forEach(function (r) { if (r.meterId === m.id && r.date < form.date && r.value > prev) prev = r.value; });
+      readings.push({ date: form.date, meterId: m.id, value: value });
+      return [date, m.plot, m.floor, m.id, value, '', prev, value, value - prev];
+    });
+    mr.getRange(row, 1, rows.length, 9).setValues(rows);
+
+    if (!form.refill) return { message: null };
+
+    var fl = SS.getSheetByName('Fuel_Log');
+    var refills = readRefills();
+    var litres = Number(form.refill.litres), rate = Number(form.refill.rate);
+    fl.getRange(nextRow(fl, 2), 1, 1, 5).setValues([[refills.length + 1, date, litres, rate, litres * rate]]);
+    refills.push({ date: form.date, litres: litres, rate: rate });
+
+    // The new refill closes the previous cycle.
+    var cycle = computeCycle(meters, readings, refills, refills.length - 2);
+    var fd = SS.getSheetByName('Final_Distribution');
+    var out = cycle.rows.map(function (r) {
+      var billed = r.bill !== undefined;
+      return [r.meterId, cycle.n + 1, r.units, cycle.totalUnits, cycle.cost,
+        cycle.totalUnits ? r.units / cycle.totalUnits : 0, r.own,
+        billed ? r.nextAdvance : '', billed ? r.common : '', billed ? r.total : '', billed ? r.bill : ''];
+    });
+    fd.getRange(nextRow(fd, 1), 1, out.length, 11).setValues(out);
+
+    var note = 'DG cycle ' + (cycle.n + 1);
+    var entries = cycle.rows.filter(function (r) { return r.bill !== undefined; }).map(function (r) {
+      var m = meters.filter(function (x) { return x.id === r.meterId; })[0];
+      return [date, m.member, -r.bill, note + ' bill ' + m.id];
+    });
+    form.refill.payers.forEach(function (p) {
+      entries.push([date, p.member, Number(p.amount), 'Paid refill ' + refills.length]);
+    });
+    ledger(entries);
+
+    return { message: cycleMessage(settings()['Group name'], meters, cycle, settleUp(balances())) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// form: {date, plots: [{plot, reading, payer}]}
+function saveDhbvn(form) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var date = toDate(form.date);
+    var sh = SS.getSheetByName('DHBVN Common');
+    var row = nextRow(sh, 1);
+    sh.getRange(row, 1, form.plots.length, 3).setValues(form.plots.map(function (p) {
+      return [date, Number(p.reading), isNaN(p.plot) ? p.plot : Number(p.plot)];
+    }));
+
+    var meters = readMeters();
+    var s = settings();
+    var bill = computeDhbvn(meters, readDhbvn(), form.date, Number(s['DHBVN unit rate']));
+    var entries = meters.filter(function (m) { return m.type === 'house' && m.dhbvn; }).map(function (m) {
+      return [date, m.member, -bill.share, 'DHBVN share ' + m.id];
+    });
+    bill.perPlot.forEach(function (p) {
+      var payer = form.plots.filter(function (x) { return String(x.plot) === String(p.plot); })[0].payer;
+      entries.push([date, payer, p.cost, 'Paid DHBVN plot ' + p.plot]);
+    });
+    ledger(entries);
+
+    return { message: dhbvnMessage(s['Group name'], bill, settleUp(balances())) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// A settle-up transfer was made: the payer's debt goes down, the receiver's credit goes down.
+function markPaid(t) {
+  var today = new Date();
+  ledger([
+    [today, t.from, t.amount, 'Paid ' + t.to],
+    [today, t.to, -t.amount, 'Received from ' + t.from]
+  ]);
+  return getState();
+}

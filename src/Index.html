@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; padding: 12px 16px; max-width: 520px; color: #222; }
+  h1 { font-size: 20px; margin: 4px 0 12px; }
+  nav button { padding: 8px 10px; border: 1px solid #bbb; background: #f4f4f4; border-radius: 6px; margin-right: 4px; }
+  nav button.on { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+  section { display: none; margin-top: 12px; }
+  section.on { display: block; }
+  label { display: block; margin: 8px 0 2px; font-size: 14px; }
+  input, select { font-size: 16px; padding: 6px; width: 100%; box-sizing: border-box; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 4px 2px; font-size: 15px; vertical-align: middle; }
+  td.last { color: #666; font-size: 13px; }
+  input.low { border: 2px solid #d93025; }
+  .row { display: flex; gap: 6px; } .row > * { flex: 1; }
+  .btn { display: inline-block; padding: 10px 14px; margin-top: 12px; border: 0; border-radius: 6px;
+         background: #1a73e8; color: #fff; font-size: 16px; text-decoration: none; }
+  .wa { background: #1e9e50; }
+  .ghost { background: #eee; color: #222; }
+  pre { white-space: pre-wrap; background: #f6f6f6; padding: 10px; border-radius: 6px; font-size: 14px; }
+  .muted { color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1 id="title">DG Fuel Share</h1>
+<nav>
+  <button data-tab="readings" class="on">Readings</button>
+  <button data-tab="dhbvn">DHBVN bill</button>
+  <button data-tab="settle">Settle up</button>
+</nav>
+
+<section id="readings" class="on">
+  <form id="readingsForm">
+    <label>Date</label><input type="date" name="date" required>
+    <table id="meterTable"></table>
+    <label><input type="checkbox" id="isRefill" style="width:auto"> Fuel was refilled today</label>
+    <div id="refillBox" style="display:none">
+      <div class="row">
+        <div><label>Litres</label><input type="number" step="any" name="litres"></div>
+        <div><label>Rate per litre</label><input type="number" step="any" name="rate"></div>
+      </div>
+      <label>Who paid</label>
+      <div id="payers"></div>
+      <button type="button" class="btn ghost" id="addPayer">+ Another payer</button>
+    </div>
+    <button class="btn" type="submit">Save</button>
+  </form>
+</section>
+
+<section id="dhbvn">
+  <form id="dhbvnForm">
+    <label>Bill date</label><input type="date" name="date" required>
+    <div id="plotBox"></div>
+    <button class="btn" type="submit">Save</button>
+  </form>
+</section>
+
+<section id="settle">
+  <div id="transfers"></div>
+  <p class="muted">Balances (+ is owed money, - owes):</p>
+  <div id="balances" class="muted"></div>
+</section>
+
+<div id="result" style="display:none">
+  <pre id="message"></pre>
+  <a class="btn wa" id="share" target="_blank">Share on WhatsApp</a>
+</div>
+
+<script>
+var state;
+var $ = function (id) { return document.getElementById(id); };
+var rs = function (x) { return 'Rs ' + Math.round(x).toLocaleString('en-IN'); };
+
+document.querySelectorAll('nav button').forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll('nav button, section').forEach(function (e) { e.classList.remove('on'); });
+    b.classList.add('on'); $(b.dataset.tab).classList.add('on');
+    $('result').style.display = 'none';
+  };
+});
+
+function today() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function memberSelect(name) {
+  return '<select name="' + name + '">' + state.members.map(function (m) {
+    return '<option>' + m + '</option>';
+  }).join('') + '</select>';
+}
+
+function addPayer() {
+  var div = document.createElement('div');
+  div.className = 'row payer';
+  div.innerHTML = memberSelect('member') + '<input type="number" step="any" name="amount" placeholder="Amount">';
+  $('payers').appendChild(div);
+}
+
+function render(s) {
+  state = s;
+  $('title').textContent = s.group + ' - DG Fuel Share';
+  document.querySelectorAll('input[type=date]').forEach(function (i) { i.value = today(); });
+
+  $('meterTable').innerHTML = s.meters.map(function (m) {
+    return '<tr><td>' + m.plot + '-' + m.floor + '</td><td class="last">last ' + m.last + '</td>' +
+      '<td><input type="number" required data-meter="' + m.id + '" data-last="' + m.last + '"></td></tr>';
+  }).join('');
+  document.querySelectorAll('[data-meter]').forEach(function (i) {
+    i.oninput = function () { i.classList.toggle('low', i.value !== '' && +i.value < +i.dataset.last); };
+  });
+  $('payers').innerHTML = ''; addPayer();
+
+  $('plotBox').innerHTML = s.plots.map(function (p) {
+    return '<label>Plot ' + p.plot + ' common meter (last ' + p.last + ')</label>' +
+      '<div class="row" data-plot="' + p.plot + '"><input type="number" required name="reading">' +
+      memberSelect('payer') + '</div>';
+  }).join('');
+
+  $('transfers').innerHTML = s.transfers.length ? s.transfers.map(function (t, i) {
+    return '<p>' + t.from + ' pays ' + t.to + ' <b>' + rs(t.amount) + '</b> ' +
+      '<button class="btn ghost" data-paid="' + i + '">Mark paid</button></p>';
+  }).join('') : '<p>All settled.</p>';
+  document.querySelectorAll('[data-paid]').forEach(function (b) {
+    b.onclick = function () {
+      b.disabled = true;
+      google.script.run.withSuccessHandler(render).markPaid(state.transfers[b.dataset.paid]);
+    };
+  });
+  $('balances').innerHTML = Object.keys(s.balances).map(function (m) {
+    return m + ': ' + rs(s.balances[m]);
+  }).join('<br>');
+}
+
+function showMessage(res) {
+  document.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = false; });
+  google.script.run.withSuccessHandler(render).getState();
+  if (!res.message) { alert('Saved.'); return; }
+  $('message').textContent = res.message;
+  $('share').href = 'https://wa.me/?text=' + encodeURIComponent(res.message);
+  $('result').style.display = 'block';
+  $('result').scrollIntoView();
+}
+
+function fail(err) {
+  document.querySelectorAll('button[type=submit]').forEach(function (b) { b.disabled = false; });
+  alert('Not saved: ' + err.message);
+}
+
+$('isRefill').onchange = function () {
+  $('refillBox').style.display = this.checked ? 'block' : 'none';
+  document.querySelectorAll('[name=litres],[name=rate]').forEach(function (i) { i.required = $('isRefill').checked; });
+};
+document.querySelectorAll('[name=litres],[name=rate]').forEach(function (i) {
+  i.oninput = function () {
+    var f = $('readingsForm'), amt = $('payers').querySelector('[name=amount]');
+    amt.value = Math.round(f.litres.value * f.rate.value * 100) / 100;
+  };
+});
+$('addPayer').onclick = addPayer;
+
+$('readingsForm').onsubmit = function (e) {
+  e.preventDefault();
+  var f = e.target, readings = {};
+  if (document.querySelector('input.low') && !confirm('Some readings are below the last reading. Save anyway?')) return;
+  document.querySelectorAll('[data-meter]').forEach(function (i) { readings[i.dataset.meter] = i.value; });
+  var refill = null;
+  if ($('isRefill').checked) {
+    refill = { litres: f.litres.value, rate: f.rate.value, payers: [] };
+    document.querySelectorAll('.payer').forEach(function (p) {
+      var amount = p.querySelector('[name=amount]').value;
+      if (amount) refill.payers.push({ member: p.querySelector('select').value, amount: amount });
+    });
+  }
+  f.querySelector('button[type=submit]').disabled = true;
+  google.script.run.withSuccessHandler(showMessage).withFailureHandler(fail)
+    .saveReadings({ date: f.date.value, readings: readings, refill: refill });
+};
+
+$('dhbvnForm').onsubmit = function (e) {
+  e.preventDefault();
+  var plots = [];
+  document.querySelectorAll('[data-plot]').forEach(function (d) {
+    plots.push({ plot: d.dataset.plot, reading: d.querySelector('input').value, payer: d.querySelector('select').value });
+  });
+  e.target.querySelector('button[type=submit]').disabled = true;
+  google.script.run.withSuccessHandler(showMessage).withFailureHandler(fail)
+    .saveDhbvn({ date: e.target.date.value, plots: plots });
+};
+
+google.script.run.withSuccessHandler(render).getState();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "dg_fuel_share",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/calc.test.js"
+  }
+}
