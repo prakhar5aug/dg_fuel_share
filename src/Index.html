@@ -78,7 +78,6 @@ document.querySelectorAll('nav button').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('nav button, section').forEach(function (e) { e.classList.remove('on'); });
     b.classList.add('on'); $(b.dataset.tab).classList.add('on');
-    $('result').style.display = 'none';
   };
 });
 
@@ -100,8 +99,21 @@ function addPayer() {
   $('payers').appendChild(div);
 }
 
+// Builds the forms once. Later refreshes (after a save or Mark paid) keep what was typed
+// and only update the last readings and the settle-up list.
 function render(s) {
+  var first = !state;
   state = s;
+  if (first) renderForms(s);
+  else s.meters.forEach(function (m) {
+    var input = document.querySelector('[data-meter="' + m.id + '"]');
+    input.dataset.last = m.last;
+    input.parentNode.previousSibling.textContent = 'last ' + m.last;
+  });
+  renderSettle(s);
+}
+
+function renderForms(s) {
   $('title').textContent = s.group + ' - DG Fuel Share';
   document.querySelectorAll('input[type=date]').forEach(function (i) { i.value = today(); });
 
@@ -119,7 +131,9 @@ function render(s) {
       '<div class="row" data-plot="' + p.plot + '"><input type="number" required name="reading">' +
       memberSelect('payer') + '</div>';
   }).join('');
+}
 
+function renderSettle(s) {
   $('transfers').innerHTML = s.transfers.length ? s.transfers.map(function (t, i) {
     return '<p>' + t.from + ' pays ' + t.to + ' <b>' + rs(t.amount) + '</b> ' +
       '<button class="btn ghost" data-paid="' + i + '">Mark paid</button></p>';
