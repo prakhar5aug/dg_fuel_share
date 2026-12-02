@@ -165,9 +165,15 @@ function saveReadings(form) {
     fl.getRange(nextRow(fl, 2), 1, 1, 5).setValues([[refills.length + 1, date, litres, rate, litres * rate]]);
     refills.push({ date: form.date, litres: litres, rate: rate });
 
-    // The new refill closes the previous cycle.
-    var cycle = computeCycle(meters, readings, refills, refills.length - 2);
+    // The new refill closes the previous cycle. Each house gets credit for the advance it was
+    // actually billed in the cycle before (column H), so a house that just joined gets none.
+    var n = refills.length - 2;
     var fd = SS.getSheetByName('Final_Distribution');
+    var paidAdvance = {};
+    dataRows('Final_Distribution').forEach(function (r) {
+      if (Number(r[1]) === n) paidAdvance[r[0]] = Number(r[7]) || 0;
+    });
+    var cycle = computeCycle(meters, readings, refills, n, paidAdvance);
     var out = cycle.rows.map(function (r) {
       var billed = r.bill !== undefined;
       return [r.meterId, cycle.n + 1, r.units, cycle.totalUnits, cycle.cost,

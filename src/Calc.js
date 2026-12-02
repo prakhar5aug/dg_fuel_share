@@ -22,7 +22,9 @@ function unitsBetween(readings, start, end) {
 }
 
 // Cycle n (0-based) runs from refill n to refill n+1 and uses refill n's fuel.
-function computeCycle(meters, readings, refills, n) {
+// paidAdvance (optional): {meterId: advance that house paid in the previous bill}. Without it,
+// every billed house is assumed to have paid cost / N. A house that has just joined paid nothing.
+function computeCycle(meters, readings, refills, n, paidAdvance) {
   var start = refills[n].date;
   var end = refills[n + 1].date;
   var cost = refillCost(refills[n]);
@@ -30,7 +32,7 @@ function computeCycle(meters, readings, refills, n) {
   var totalUnits = meters.reduce(function (s, m) { return s + (units[m.id] || 0); }, 0);
   var payers = meters.filter(function (m) { return m.type === 'house' && m.dg; });
   var N = payers.length;
-  var advance = cost / N;                       // collected in the previous bill
+  var advance = cost / N;
   var nextAdvance = refillCost(refills[n + 1]) / N;
 
   var own = {};
@@ -49,7 +51,8 @@ function computeCycle(meters, readings, refills, n) {
       row.common = common;
       row.nextAdvance = nextAdvance;
       row.total = row.own + common + nextAdvance;
-      row.bill = row.total - advance;
+      row.advancePaid = paidAdvance ? paidAdvance[m.id] || 0 : advance;
+      row.bill = row.total - row.advancePaid;
     }
     return row;
   });
@@ -127,19 +130,26 @@ function settleLines(transfers) {
 }
 
 function cycleMessage(groupName, meters, cycle, transfers) {
+  // The advance most houses paid goes in the header; houses that paid a different one get a note.
+  var counts = {};
+  cycle.rows.forEach(function (r) {
+    if (r.bill !== undefined) counts[Math.round(r.advancePaid)] = (counts[Math.round(r.advancePaid)] || 0) + 1;
+  });
+  var usual = +Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
   var lines = [
     groupName + ' - DG fuel: ' + fmtDate(cycle.start) + ' to ' + fmtDate(cycle.end),
     'Fuel used: ' + cycle.litres + ' L x ' + cycle.rate + ' = ' + rs(cycle.cost) + ' for ' + cycle.totalUnits + ' units',
     'New refill ' + fmtDate(cycle.nextRefill.date) + ': ' + cycle.nextRefill.litres + ' L = ' + rs(cycle.nextAdvance * cycle.N),
     '',
     'Per house = fuel + common ' + rs(cycle.common) + ' + next advance ' + rs(cycle.nextAdvance) +
-      ' - advance paid ' + rs(cycle.advance)
+      ' - advance paid ' + rs(usual)
   ];
   cycle.rows.forEach(function (row) {
     if (row.bill === undefined) return;
     var m = meters.filter(function (x) { return x.id === row.meterId; })[0];
     var due = row.bill >= 0 ? rs(row.bill) : 'gets back ' + rs(-row.bill);
-    lines.push(houseLabel(m) + ': ' + row.units + ' units, ' + rs(row.own) + ' -> ' + due);
+    var note = Math.round(row.advancePaid) === usual ? '' : ' (advance paid ' + rs(row.advancePaid) + ')';
+    lines.push(houseLabel(m) + ': ' + row.units + ' units, ' + rs(row.own) + note + ' -> ' + due);
   });
   return lines.concat([''], settleLines(transfers)).join('\n');
 }

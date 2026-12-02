@@ -67,3 +67,24 @@ test('cycle message shows bills and settle-up', () => {
   assert.match(msg, /28_2 pays 28_1 Rs 1,772/);
   assert.doesNotMatch(msg, /28-4/); // vacant house is not billed
 });
+
+test('a house that joins mid-cycle pays its usage but gets no advance credit', () => {
+  // 27_4 joins during cycle 7: it has readings now and DG active, but paid no advance in cycle 6.
+  const joined = meters.map((m) => (m.id === '27_4' ? { ...m, dg: true } : m));
+  const readings = fx.readings.concat(joined.map((m) => ({
+    date: '2026-12-20', meterId: m.id, value: fx.readings.filter((r) => r.meterId === m.id).pop().value + (m.id === '28_4' ? 0 : 7) // 28_4 stays vacant
+  })));
+  const refills = fx.refills.concat([{ date: '2026-12-20', litres: 100, rate: 95 }]);
+  const paid = {};
+  fx.expected.filter((e) => e.cycle === 6 && e.total !== null).forEach((e) => { paid[e.meterId] = 9564 / 6; });
+  const cycle = C.computeCycle(joined, readings, refills, 6, paid);
+  assert.strictEqual(cycle.N, 7);
+  const bill = (id) => cycle.rows.find((r) => r.meterId === id).bill;
+  // Old houses get back the 1,594 they actually paid; the new house gets nothing back.
+  assert.ok(Math.abs(bill('28_1') - (cycle.rows.find((r) => r.meterId === '28_1').total - 1594)) < 0.01);
+  assert.ok(Math.abs(bill('27_4') - cycle.rows.find((r) => r.meterId === '27_4').total) < 0.01);
+  // Everything billed covers this cycle's fuel plus the next refill (minus advances already collected).
+  const billed = cycle.rows.filter((r) => r.bill !== undefined).reduce((s, r) => s + r.bill, 0);
+  const own = cycle.rows.reduce((s, r) => s + r.own, 0);
+  assert.ok(Math.abs(billed - (own + 9500 - 9564)) < 0.01);
+});
