@@ -1,0 +1,933 @@
+{
+ "readings": [
+  {
+   "date": "2026-03-26",
+   "meterId": "28_1",
+   "value": 728
+  },
+  {
+   "date": "2026-03-26",
+   "meterId": "28_2",
+   "value": 3121
+  },
+  {
+   "date": "2026-03-26",
+   "meterId": "28_3",
+   "value": 908
+  },
+  {
+   "date": "2026-03-26",
+   "meterId": "28_4",
+   "value": 0
+  },
+  {
+   "date": "2026-03-26",
+   "meterId": "28_C",
+   "value": 0
+  },
+  {
+   "date": "2026-03-26",
+   "meterId": "27_1",
+   "value": 1534
+  },
+  {
+   "date": "2026-03-26",
+   "meterId": "27_2",
+   "value": 2699
+  },
+  {
+   "date": "2026-03-26",
+   "meterId": "27_3",
+   "value": 971
+  },
+  {
+   "date": "2026-03-26",
+   "meterId": "27_4",
+   "value": 0
+  },
+  {
+   "date": "2026-03-26",
+   "meterId": "27_C",
+   "value": 1219
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "28_1",
+   "value": 738
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "28_2",
+   "value": 3129
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "28_3",
+   "value": 920
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "28_4",
+   "value": 0
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "28_C",
+   "value": 4
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "27_1",
+   "value": 1553
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "27_2",
+   "value": 2732
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "27_3",
+   "value": 981
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "27_4",
+   "value": 0
+  },
+  {
+   "date": "2026-05-03",
+   "meterId": "27_C",
+   "value": 1228
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "27_1",
+   "value": 1569
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "27_2",
+   "value": 2750
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "27_3",
+   "value": 994
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "27_4",
+   "value": 0
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "27_C",
+   "value": 1232
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "28_1",
+   "value": 751
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "28_2",
+   "value": 3145
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "28_3",
+   "value": 930
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "28_4",
+   "value": 0
+  },
+  {
+   "date": "2026-05-31",
+   "meterId": "28_C",
+   "value": 9
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "27_1",
+   "value": 1584
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "27_2",
+   "value": 2770
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "27_3",
+   "value": 1016
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "27_4",
+   "value": 0
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "27_C",
+   "value": 1237
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "28_1",
+   "value": 770
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "28_2",
+   "value": 3160
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "28_3",
+   "value": 944
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "28_4",
+   "value": 0
+  },
+  {
+   "date": "2026-06-25",
+   "meterId": "28_C",
+   "value": 13
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "27_1",
+   "value": 1603
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "27_2",
+   "value": 2776
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "27_3",
+   "value": 1034
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "27_4",
+   "value": 0
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "27_C",
+   "value": 1239
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "28_1",
+   "value": 780
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "28_2",
+   "value": 3166
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "28_3",
+   "value": 950
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "28_4",
+   "value": 0
+  },
+  {
+   "date": "2026-07-07",
+   "meterId": "28_C",
+   "value": 17
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "27_1",
+   "value": 1614
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "27_2",
+   "value": 2799
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "27_3",
+   "value": 1058
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "27_4",
+   "value": 0
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "27_C",
+   "value": 1245
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "28_1",
+   "value": 797
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "28_2",
+   "value": 3178
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "28_3",
+   "value": 968
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "28_4",
+   "value": 0
+  },
+  {
+   "date": "2026-09-07",
+   "meterId": "28_C",
+   "value": 23
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "27_1",
+   "value": 1616
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "27_2",
+   "value": 2805
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "27_3",
+   "value": 1061
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "27_4",
+   "value": 0
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "27_C",
+   "value": 1247
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "28_1",
+   "value": 802
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "28_2",
+   "value": 3183
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "28_3",
+   "value": 971
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "28_4",
+   "value": 0
+  },
+  {
+   "date": "2026-11-04",
+   "meterId": "28_C",
+   "value": 24
+  }
+ ],
+ "refills": [
+  {
+   "date": "2026-03-26",
+   "litres": 100,
+   "rate": 91.69
+  },
+  {
+   "date": "2026-05-03",
+   "litres": 120,
+   "rate": 91.092
+  },
+  {
+   "date": "2026-05-31",
+   "litres": 100,
+   "rate": 99.74
+  },
+  {
+   "date": "2026-06-25",
+   "litres": 60,
+   "rate": 100.73
+  },
+  {
+   "date": "2026-07-07",
+   "litres": 130,
+   "rate": 95.93
+  },
+  {
+   "date": "2026-09-07",
+   "litres": 50,
+   "rate": 95.64
+  },
+  {
+   "date": "2026-11-04",
+   "litres": 100,
+   "rate": 95.64
+  }
+ ],
+ "expected": [
+  {
+   "meterId": "28_1",
+   "cycle": 1,
+   "units": 10,
+   "own": 874,
+   "common": 189.3333333,
+   "total": 2885.173333,
+   "bill": 885.1733333
+  },
+  {
+   "meterId": "28_2",
+   "cycle": 1,
+   "units": 8,
+   "own": 699,
+   "common": 189.3333333,
+   "total": 2710.173333,
+   "bill": 2710.173333
+  },
+  {
+   "meterId": "28_3",
+   "cycle": 1,
+   "units": 12,
+   "own": 1048,
+   "common": 189.3333333,
+   "total": 3059.173333,
+   "bill": 1059.173333
+  },
+  {
+   "meterId": "28_4",
+   "cycle": 1,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_C",
+   "cycle": 1,
+   "units": 4,
+   "own": 350,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_1",
+   "cycle": 1,
+   "units": 19,
+   "own": 1660,
+   "common": 189.3333333,
+   "total": 3671.173333,
+   "bill": 1671.173333
+  },
+  {
+   "meterId": "27_2",
+   "cycle": 1,
+   "units": 33,
+   "own": 2882,
+   "common": 189.3333333,
+   "total": 4893.173333,
+   "bill": 1131.173333
+  },
+  {
+   "meterId": "27_3",
+   "cycle": 1,
+   "units": 10,
+   "own": 874,
+   "common": 189.3333333,
+   "total": 2885.173333,
+   "bill": 885.1733333
+  },
+  {
+   "meterId": "27_4",
+   "cycle": 1,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_C",
+   "cycle": 1,
+   "units": 9,
+   "own": 786,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_1",
+   "cycle": 2,
+   "units": 13,
+   "own": 1496,
+   "common": 172.8333333,
+   "total": 3331.166667,
+   "bill": 1509.326667
+  },
+  {
+   "meterId": "28_2",
+   "cycle": 2,
+   "units": 16,
+   "own": 1842,
+   "common": 172.8333333,
+   "total": 3677.166667,
+   "bill": 1855.326667
+  },
+  {
+   "meterId": "28_3",
+   "cycle": 2,
+   "units": 10,
+   "own": 1151,
+   "common": 172.8333333,
+   "total": 2986.166667,
+   "bill": 1164.326667
+  },
+  {
+   "meterId": "28_4",
+   "cycle": 2,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_C",
+   "cycle": 2,
+   "units": 5,
+   "own": 576,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_1",
+   "cycle": 2,
+   "units": 16,
+   "own": 1842,
+   "common": 172.8333333,
+   "total": 3677.166667,
+   "bill": 1855.326667
+  },
+  {
+   "meterId": "27_2",
+   "cycle": 2,
+   "units": 18,
+   "own": 2072,
+   "common": 172.8333333,
+   "total": 3907.166667,
+   "bill": 2085.326667
+  },
+  {
+   "meterId": "27_3",
+   "cycle": 2,
+   "units": 13,
+   "own": 1496,
+   "common": 172.8333333,
+   "total": 3331.166667,
+   "bill": 1509.326667
+  },
+  {
+   "meterId": "27_4",
+   "cycle": 2,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_C",
+   "cycle": 2,
+   "units": 4,
+   "own": 461,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_1",
+   "cycle": 3,
+   "units": 19,
+   "own": 1663,
+   "common": 131.3333333,
+   "total": 2801.633333,
+   "bill": 1139.3
+  },
+  {
+   "meterId": "28_2",
+   "cycle": 3,
+   "units": 15,
+   "own": 1313,
+   "common": 131.3333333,
+   "total": 2451.633333,
+   "bill": 789.3
+  },
+  {
+   "meterId": "28_3",
+   "cycle": 3,
+   "units": 14,
+   "own": 1225,
+   "common": 131.3333333,
+   "total": 2363.633333,
+   "bill": 701.3
+  },
+  {
+   "meterId": "28_4",
+   "cycle": 3,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_C",
+   "cycle": 3,
+   "units": 4,
+   "own": 350,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_1",
+   "cycle": 3,
+   "units": 15,
+   "own": 1313,
+   "common": 131.3333333,
+   "total": 2451.633333,
+   "bill": 789.3
+  },
+  {
+   "meterId": "27_2",
+   "cycle": 3,
+   "units": 20,
+   "own": 1750,
+   "common": 131.3333333,
+   "total": 2888.633333,
+   "bill": 1226.3
+  },
+  {
+   "meterId": "27_3",
+   "cycle": 3,
+   "units": 22,
+   "own": 1925,
+   "common": 131.3333333,
+   "total": 3063.633333,
+   "bill": 1401.3
+  },
+  {
+   "meterId": "27_4",
+   "cycle": 3,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_C",
+   "cycle": 3,
+   "units": 5,
+   "own": 438,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_1",
+   "cycle": 4,
+   "units": 10,
+   "own": 852,
+   "common": 85.33333333,
+   "total": 3015.816667,
+   "bill": 2008.516667
+  },
+  {
+   "meterId": "28_2",
+   "cycle": 4,
+   "units": 6,
+   "own": 511,
+   "common": 85.33333333,
+   "total": 2674.816667,
+   "bill": 1667.516667
+  },
+  {
+   "meterId": "28_3",
+   "cycle": 4,
+   "units": 6,
+   "own": 511,
+   "common": 85.33333333,
+   "total": 2674.816667,
+   "bill": 1667.516667
+  },
+  {
+   "meterId": "28_4",
+   "cycle": 4,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_C",
+   "cycle": 4,
+   "units": 4,
+   "own": 341,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_1",
+   "cycle": 4,
+   "units": 19,
+   "own": 1618,
+   "common": 85.33333333,
+   "total": 3781.816667,
+   "bill": 2774.516667
+  },
+  {
+   "meterId": "27_2",
+   "cycle": 4,
+   "units": 6,
+   "own": 511,
+   "common": 85.33333333,
+   "total": 2674.816667,
+   "bill": 1667.516667
+  },
+  {
+   "meterId": "27_3",
+   "cycle": 4,
+   "units": 18,
+   "own": 1533,
+   "common": 85.33333333,
+   "total": 3696.816667,
+   "bill": 2689.516667
+  },
+  {
+   "meterId": "27_4",
+   "cycle": 4,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_C",
+   "cycle": 4,
+   "units": 2,
+   "own": 171,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_1",
+   "cycle": 5,
+   "units": 17,
+   "own": 1813,
+   "common": 213.3333333,
+   "total": 2823.333333,
+   "bill": 744.85
+  },
+  {
+   "meterId": "28_2",
+   "cycle": 5,
+   "units": 12,
+   "own": 1280,
+   "common": 213.3333333,
+   "total": 2290.333333,
+   "bill": 211.85
+  },
+  {
+   "meterId": "28_3",
+   "cycle": 5,
+   "units": 18,
+   "own": 1919,
+   "common": 213.3333333,
+   "total": 2929.333333,
+   "bill": 850.85
+  },
+  {
+   "meterId": "28_4",
+   "cycle": 5,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_C",
+   "cycle": 5,
+   "units": 6,
+   "own": 640,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_1",
+   "cycle": 5,
+   "units": 11,
+   "own": 1173,
+   "common": 213.3333333,
+   "total": 2183.333333,
+   "bill": 104.85
+  },
+  {
+   "meterId": "27_2",
+   "cycle": 5,
+   "units": 23,
+   "own": 2452,
+   "common": 213.3333333,
+   "total": 3462.333333,
+   "bill": 1383.85
+  },
+  {
+   "meterId": "27_3",
+   "cycle": 5,
+   "units": 24,
+   "own": 2559,
+   "common": 213.3333333,
+   "total": 3569.333333,
+   "bill": 1490.85
+  },
+  {
+   "meterId": "27_4",
+   "cycle": 5,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_C",
+   "cycle": 5,
+   "units": 6,
+   "own": 640,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_1",
+   "cycle": 6,
+   "units": 5,
+   "own": 886,
+   "common": 88.83333333,
+   "total": 2568.833333,
+   "bill": 1771.833333
+  },
+  {
+   "meterId": "28_2",
+   "cycle": 6,
+   "units": 5,
+   "own": 886,
+   "common": 88.83333333,
+   "total": 2568.833333,
+   "bill": 1771.833333
+  },
+  {
+   "meterId": "28_3",
+   "cycle": 6,
+   "units": 3,
+   "own": 532,
+   "common": 88.83333333,
+   "total": 2214.833333,
+   "bill": 1417.833333
+  },
+  {
+   "meterId": "28_4",
+   "cycle": 6,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "28_C",
+   "cycle": 6,
+   "units": 1,
+   "own": 178,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_1",
+   "cycle": 6,
+   "units": 2,
+   "own": 355,
+   "common": 88.83333333,
+   "total": 2037.833333,
+   "bill": 1240.833333
+  },
+  {
+   "meterId": "27_2",
+   "cycle": 6,
+   "units": 6,
+   "own": 1063,
+   "common": 88.83333333,
+   "total": 2745.833333,
+   "bill": 1948.833333
+  },
+  {
+   "meterId": "27_3",
+   "cycle": 6,
+   "units": 3,
+   "own": 532,
+   "common": 88.83333333,
+   "total": 2214.833333,
+   "bill": 1417.833333
+  },
+  {
+   "meterId": "27_4",
+   "cycle": 6,
+   "units": 0,
+   "own": 0,
+   "common": null,
+   "total": null,
+   "bill": null
+  },
+  {
+   "meterId": "27_C",
+   "cycle": 6,
+   "units": 2,
+   "own": 355,
+   "common": null,
+   "total": null,
+   "bill": null
+  }
+ ]
+}
